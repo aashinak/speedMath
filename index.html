@@ -68,6 +68,12 @@ input.ans{font-size:2rem;font-weight:700;text-align:center;padding:14px}
 .tbl{overflow-x:auto}table{border-collapse:collapse;width:100%}
 td,th{border-bottom:1px solid var(--bd);padding:11px 12px;text-align:center;white-space:nowrap;font-size:.9rem}
 th{color:var(--mu);font-weight:600;font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;background:var(--bg)}tr:hover td{background:var(--ac2)}
+.gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.gr div{background:var(--ac2);border-radius:10px;padding:8px 4px;text-align:center;font-weight:700;font-size:1rem;line-height:1.25}
+.gr small{display:block;color:var(--mu);font-weight:600;font-size:.72rem}
+.gr.w{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+#tM td:first-child,#tM th:first-child{position:sticky;left:0;background:var(--card);font-weight:700;border-right:1px solid var(--bd)}
+@media (max-width:700px){#tM td,#tM th{padding:9px 8px;font-size:.85rem}}
 details{border:1px solid var(--bd);border-radius:16px;background:var(--card);margin:10px 0;padding:0 20px;box-shadow:var(--sh)}
 summary{cursor:pointer;font-weight:700;padding:16px 0;list-style:none;display:flex;justify-content:space-between}summary::after{content:"+";color:var(--ac);font-size:1.3rem;line-height:1}
 details[open] summary::after{content:"−"}details[open] summary{color:var(--ac)}details p{margin-top:0}
@@ -178,10 +184,10 @@ footer a{display:inline-block;padding:10px 4px}
 <section id="tables">
 <h2>Reference tables</h2>
 <div class="card"><h3>Fractions → percent</h3><div class="tbl" id="tF"></div></div>
-<div class="card"><h3>Squares 1–40</h3><div class="tbl" id="tS"></div></div>
-<div class="card"><h3>Cubes 1–20</h3><div class="tbl" id="tC"></div></div>
+<div class="card"><h3>Squares 1–50</h3><div class="tbl" id="tS"></div></div>
+<div class="card"><h3>Cubes 1–30</h3><div class="tbl" id="tC"></div></div>
 <div class="card"><h3>Tables 11–25</h3><div class="tbl" id="tM"></div></div>
-<div class="card"><h3>Alphabet positions</h3><div class="tbl" id="tA"></div></div>
+<div class="card"><h3>Alphabet positions &amp; opposites</h3><div class="tbl" id="tA"></div></div>
 </section>
 </main>
 <footer>SpeedCalc · progress is saved in this browser<br>Created by <a href="https://github.com/aashinak/speedMath" target="_blank" rel="noopener noreferrer" style="color:var(--ac);font-weight:600;text-decoration:none">aashinak</a> · <a href="https://github.com/aashinak/speedMath" target="_blank" rel="noopener noreferrer" style="color:var(--ac);text-decoration:none">GitHub</a></footer>
@@ -428,10 +434,11 @@ replaceWith(r.st);try{localStorage.removeItem(PREV)}catch(x){}applied("Undone �
 function tbl(id,h,rows){$(id).innerHTML="<table><tr>"+h.map(function(x){return"<th>"+x+"</th>"}).join("")+"</tr>"+rows.map(function(r){return"<tr>"+r.map(function(c){return"<td>"+c+"</td>"}).join("")+"</tr>"}).join("")+"</table>"}
 (function(){var f=["50%","33.33%","25%","20%","16.66%","14.28%","12.5%","11.11%","10%","9.09%","8.33%","7.69%","7.14%","6.66%","6.25%","5.88%","5.55%","5.26%","5%"],r=[];
 for(var i=0;i<f.length;i+=2)r.push(["1/"+(i+2),f[i],f[i+1]?"1/"+(i+3):"",f[i+1]||""]);tbl("tF",["Fraction","%","Fraction","%"],r);
-var s=[],c=[];for(i=1;i<=10;i++){s.push([i,i*i,i+10,(i+10)*(i+10),i+20,(i+20)*(i+20),i+30,(i+30)*(i+30)]);c.push([i,i*i*i,i+10,Math.pow(i+10,3)])}
-tbl("tS",["n","n²","n","n²","n","n²","n","n²"],s);tbl("tC",["n","n³","n","n³"],c);
+function gr(id,items,w){$(id).innerHTML='<div class="gr'+(w?' w':'')+'">'+items.join("")+'</div>'}
+var sq=[],cb=[];for(i=1;i<=50;i++)sq.push("<div><small>"+i+"²</small>"+i*i+"</div>");for(i=1;i<=30;i++)cb.push("<div><small>"+i+"³</small>"+Math.pow(i,3)+"</div>");
+gr("tS",sq);gr("tC",cb);
 var m=[];for(i=11;i<=25;i++){var w=[i];for(var j=1;j<=10;j++)w.push(i*j);m.push(w)}tbl("tM",["×",1,2,3,4,5,6,7,8,9,10],m);
-var al=[];for(i=1;i<=13;i++)al.push([String.fromCharCode(64+i),i,27-i,String.fromCharCode(77+i),i+13,14-i]);tbl("tA",["Letter","From A","From Z","Letter","From A","From Z"],al)})();
+var al=[];for(i=1;i<=13;i++)al.push("<div>"+String.fromCharCode(64+i)+" ↔ "+String.fromCharCode(90-i+1)+"<small>"+i+" + "+(27-i)+" = 27</small></div>");gr("tA",al,1)})();
 /* THEME */
 (function(){var mq=window.matchMedia?matchMedia("(prefers-color-scheme:dark)"):null,b=$("themeBtn"),mt=document.querySelector('meta[name="theme-color"]');
 function cur(){var t=document.documentElement.getAttribute("data-theme");return t||(mq&&mq.matches?"dark":"light")}
