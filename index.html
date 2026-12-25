@@ -273,26 +273,71 @@ ptrip:{n:"Triplets",i:"📐",f:[["a","Question type (1=find longest side, 2=find
 if(ty==1)return{q:"Triplet: "+t[0]+", "+t[1]+", ?",a:t[2]};
 var m=R(0,1);return{q:"Triplet: "+(m?t[0]+", ?, ":"?, "+t[1]+", ")+t[2],a:t[m?1:0]}},
 ref:function(){return'<details style="margin-top:14px"><summary class="tgs">Show all '+PT.length+' triplets</summary>'+PS.map(function(r,i){return'<p class="mu" style="margin:12px 0 0;font-size:.85rem"><b>Section '+(i+1)+' · '+SN[i]+'</b></p><div class="tg">'+PT.slice(r[0],r[1]).map(function(t){return"<span>"+t.join(", ")+"</span>"}).join("")+"</div>"}).join("")+"</details>"}}});
-var PWR={pow:1},SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",sup=function(n){return String(n).split("").map(function(d){return SUP[+d]}).join("")},ipw=function(b,e){var v=1;for(var i=0;i<e;i++)v*=b;return v};
+var PWR={pow:1},PWPRE=[[2,12],[3,6],[4,6],[5,6],[6,4]],SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",sup=function(n){return String(n).split("").map(function(d){return SUP[+d]}).join("")},ipw=function(b,e){var v=1;for(var i=0;i<e;i++)v*=b;return v};
 /* all (base,power,value) combos in range; a range keeps answers ≤ 20,000, one base allows up to 2^20 so e.g. 2^20 is included */
 function pwPairs(b0,b1,p0,p1,one){var mx=one?1048576:20000,L=[],lo=Math.min(b0,b1),hi=Math.max(b0,b1),pl=Math.min(p0,p1),ph=Math.max(p0,p1),b,p,v;
 for(b=lo;b<=hi;b++)for(p=pl;p<=ph;p++){v=ipw(b,p);if(v<=mx)L.push([b,p,v])}
 if(!L.length)L.push([lo,pl,ipw(lo,pl)]);return L}
+function pwSel(c){return PWPRE.filter(function(r){return r[0]==c.pre})[0]||PWPRE[0]}
+function pwPre(c){var r=pwSel(c),L=[],p;for(p=2;p<=r[1];p++)L.push([r[0],p,ipw(r[0],p)]);return L}
 Object.assign(F,{
-pow:{n:"Powers",i:"ⁿ",f:[["s","One base only (0 = use the base range)",0],["a","Base from (2–30)",2],["b","Base to (2–30)",12],["c","Power from (2–20)",2],["d","Power to (2–20)",10],["g","Question type (1=find the value, 2=find the power, 0=mixed)",1]],
-ui:function(c){var one=CL(c.s,0,30)>=2,g=c.g==1||c.g==2?+c.g:0,
+pow:{n:"Powers",i:"ⁿ",f:[["pre","Preset base (0=off)",2],["s","One base only (0 = use the base range)",0],["a","Base from (2–30)",2],["b","Base to (2–30)",12],["c","Power from (2–20)",2],["d","Power to (2–20)",10],["g","Question type (1=find the value, 2=find the power, 0=mixed)",1]],
+ui:function(c){var pre=c.pre>0,one=!pre&&CL(c.s,0,30)>=2,g=c.g==1||c.g==2?+c.g:0,
 fld=function(k,l,v){return'<label class="f">'+l+'<input data-k="'+k+'" type="number" inputmode="numeric" value="'+v+'"></label>'},
 ch=function(a,on,l){return'<button class="chip'+(on?" on":"")+'" '+a+'>'+l+'</button>'};
-return'<p class="mu" style="margin:0 0 4px;font-weight:600">Bases</p><div class="chips" style="margin-top:0">'+ch('data-pm="0"',!one,"Range of bases")+ch('data-pm="1"',one,"One base only")+'</div>'
-+(one?'<div class="fields">'+fld("s","Base (2–30)",CL(c.s,2,30))+'</div>':'<div class="fields">'+fld("a","Base from (2–30)",c.a)+fld("b","Base to (2–30)",c.b)+'</div>')
-+'<p class="mu" style="margin:16px 0 8px;font-weight:600">Powers</p><div class="fields">'+fld("c","Power from (2–20)",c.c)+fld("d","Power to (2–20)",c.d)+'</div>'
+return'<p class="mu" style="margin:0 0 4px;font-weight:600">Bases</p><div class="chips" style="margin-top:0">'+ch('data-pm="2"',pre,"Preset")+ch('data-pm="0"',!pre&&!one,"Range of bases")+ch('data-pm="1"',one,"One base only")+'</div>'
++(pre?'<p class="mu" style="margin:8px 0 0">'+'Pick one</p><div class="chips">'+PWPRE.map(function(r){return ch('data-pr="'+r[0]+'"',pwSel(c)[0]==r[0],r[0]+sup(2)+' to '+r[0]+sup(r[1]))}).join('')+'</div>':(one?'<div class="fields">'+fld("s","Base (2–30)",CL(c.s,2,30))+'</div>':'<div class="fields">'+fld("a","Base from (2–30)",c.a)+fld("b","Base to (2–30)",c.b)+'</div>')
++'<p class="mu" style="margin:16px 0 8px;font-weight:600">Powers</p><div class="fields">'+fld("c","Power from (2–20)",c.c)+fld("d","Power to (2–20)",c.d)+'</div>')
 +'<p class="mu" style="margin:16px 0 4px;font-weight:600">Question</p><div class="chips" style="margin-top:0">'+ch('data-g="1"',g==1,"Find the value")+ch('data-g="2"',g==2,"Find the power")+ch('data-g="0"',!g,"Mixed")+'</div>'
 +'<p style="margin:12px 0 0"><button class="btn alt" id="rst">Reset to defaults</button></p>'},
-g:function(c){var one=CL(c.s,0,30),b0=one>=2?one:CL(c.a,2,30),b1=one>=2?one:CL(c.b,2,30),p0=CL(c.c,2,20),p1=CL(c.d,2,20),L=pwPairs(b0,b1,p0,p1,one>=2),x=L[R(0,L.length-1)],ty=c.g==1||c.g==2?c.g:R(1,2);
+g:function(c){var one=CL(c.s,0,30),b0=one>=2?one:CL(c.a,2,30),b1=one>=2?one:CL(c.b,2,30),p0=CL(c.c,2,20),p1=CL(c.d,2,20),L=c.pre>0?pwPre(c):pwPairs(b0,b1,p0,p1,one>=2),x=L[R(0,L.length-1)],ty=c.g==1||c.g==2?c.g:R(1,2);
 return ty==1?{q:x[0]+sup(x[1]),a:x[2]}:{q:x[0]+"^? = "+x[2],a:x[1]}},
 ref:function(c){c=c||{};var one=CL(c.s,0,30),b0=one>=2?one:CL(c.a,2,30),b1=one>=2?one:CL(c.b,2,30),p0=CL(c.c,2,20),p1=CL(c.d,2,20),lo=Math.min(b0,b1),hi=Math.max(b0,b1),pl=Math.min(p0,p1),ph=Math.max(p0,p1),L=pwPairs(lo,hi,pl,ph,one>=2),h="",b;
+if(c.pre>0){L=pwPre(c);lo=hi=pwSel(c)[0]}
 for(b=lo;b<=hi;b++){var t=L.filter(function(x){return x[0]===b}).map(function(x){return b+sup(x[1])+" = "+x[2]});h+='<p style="margin:6px 0;font-size:.9rem">'+(t.length?t.join(" · "):"—")+"</p>"}
 return'<details style="margin-top:14px"><summary class="tgs">Show powers table</summary>'+h+"</details>"}}});
+/* digit presets: [digits of 1st, digits of 2nd, terms]; pre = 1-based choice, 0 = custom range */
+var DP={add:{op:"+",def:1,l:[[2,2],[2,2,3],[3,2],[3,3],[4,3],[4,4]]},sub:{op:"−",def:1,l:[[2,2],[3,2],[3,3],[4,3],[4,4]]},mul:{op:"×",def:3,l:[[2,1],[3,1],[2,2],[3,2],[3,3]]},div:{op:"÷",def:2,l:[[2,1],[3,1],[3,2],[4,1],[4,2]]}};
+function dgR(n){return R(n===1?2:Math.pow(10,n-1),Math.pow(10,n)-1)}
+function dpGen(k,r){var a,b,x,i,s=0;
+if(k==="add"){x=[];for(i=0;i<(r[2]||2);i++){a=dgR(i?r[1]:r[0]);x.push(a);s+=a}return{q:x.join(" + "),a:s}}
+if(k==="div"){b=dgR(r[1]);a=R(Math.max(2,Math.ceil(Math.pow(10,r[0]-1)/b)),Math.floor((Math.pow(10,r[0])-1)/b));return{q:a*b+" ÷ "+b,a:a}}
+a=dgR(r[0]);b=dgR(r[1]);if(k==="mul")return{q:a+" × "+b,a:a*b};
+while(a===b)b=dgR(r[1]);if(a<b){x=a;a=b;b=x}return{q:a+" − "+b,a:a-b}}
+Object.keys(DP).forEach(function(k){var P=DP[k],t=F[k],own=t.g,fields=t.f.slice(),
+sel=function(c){var v=Math.round(+c.pre);return v>=0&&v<=P.l.length?v:P.def},
+name=function(r){var d=function(n){return n+"-digit"};return r[2]?r[2]+" numbers, "+d(r[0]):d(r[0])+" "+P.op+" "+d(r[1])},
+ch=function(v,on,l){return'<button class="chip'+(on?" on":"")+'" data-ds="'+v+'">'+l+'</button>'};
+t.f=[["pre","Preset (0=off)",P.def]].concat(fields);
+t.g=function(c){var v=sel(c);return v?dpGen(k,P.l[v-1]):own(c)};
+t.ui=function(c){var v=sel(c);return'<div class="chips" style="margin-top:0">'+ch(v||P.def,v>0,"Preset")+ch(0,!v,"Custom range")+'</div>'
++(v?'<p class="mu" style="margin:12px 0 4px;font-weight:600">Pick one</p><div class="chips" style="margin-top:0">'+P.l.map(function(r,i){return ch(i+1,v===i+1,name(r))}).join("")+'</div>'
+:'<div class="fields">'+fields.map(function(f){return'<label class="f">'+f[1]+'<input data-k="'+f[0]+'" type="number" value="'+c[f[0]]+'"></label>'}).join("")+'</div>')
++'<p style="margin:12px 0 0"><button class="btn alt" id="rst">Reset to defaults</button></p>'}});
+/* smart squares & cubes: per-number memory in S.nst[topic][n] = [miss score, average seconds] */
+function span(a,b,st){var L=[];for(var i=a;i<=b;i+=st||1)L.push(i);return L}
+var SM={sq:{e:2},cu:{e:3}},smLast={};
+function smStat(k){S.nst=S.nst||{};return S.nst[k]=S.nst[k]||{}}
+function smW(x){return x?1+3*x[0]+.7*Math.max(0,Math.min(x[1]-4,6)):3}
+function smWeak(x){return x&&(x[0]>0||x[1]>5)}
+function smRec(q,right){if(!SM[q.k])return;var m=smStat(q.k),x=m[q.n],t=Math.min((Date.now()-q.t0)/1000,30);
+m[q.n]=[right?(x&&x[0]>=.4?x[0]/2:0):Math.min(4,(x?x[0]:0)+1),x?Math.round((x[1]+t)*50)/100:Math.round(t*10)/10];save();drawPrac()}
+Object.keys(SM).forEach(function(k){var M=SM[k],t=F[k],e=M.e,
+list=function(c){return span(1,e==2?50:CL(c.up===undefined?25:c.up,2,30))},
+ch=function(d,v,on,l){return'<button class="chip'+(on?" on":"")+'" data-'+d+'="'+v+'">'+l+'</button>'},
+row=function(h,b){return'<p class="mu" style="margin:14px 0 4px;font-weight:600">'+h+'</p><div class="chips" style="margin-top:0">'+b+'</div>'};
+t.f=[["g","Question (1=value, 2=root, 0=mixed)",1],["sm","Smart repeat",1]];
+if(e==3)t.f.push(["up","Cubes up to",25]);
+t.g=function(c){var L=list(c),m=smStat(k),P=L.length>1?L.filter(function(n){return n!==smLast[k]}):L,W=P.map(function(n){return c.sm==0?1:smW(m[n])}),r=Math.random()*W.reduce(function(a,b){return a+b},0),i=0;
+while(i<P.length-1&&(r-=W[i])>=0)i++;var n=smLast[k]=P[i],v=Math.pow(n,e),g=c.g==1||c.g==2?+c.g:c.g==0?R(1,2):1;
+return g==2?{q:(e==2?"√":"∛")+v,a:n,n:n}:{q:n+(e==2?"²":"³"),a:v,n:n}};
+t.ui=function(c){var g=c.g==2?2:c.g==0?0:1,m=smStat(k),weak=list(c).filter(function(n){return smWeak(m[n])}).sort(function(a,b){return smW(m[b])-smW(m[a])}).slice(0,8);
+return (e==2?'<p class="mu" style="margin:0">Numbers 1 to 50</p>':'<div class="fields"><label class="f">Cubes from 1 up to (max 30)<input data-k="up" type="number" inputmode="numeric" min="2" max="30" value="'+c.up+'"></label></div>')
++row("Question",ch("g",1,g==1,e==2?"Find the square":"Find the cube")+ch("g",2,g==2,"Find the root")+ch("g",0,!g,"Mixed"))
++row("Smart repeat",ch("sm",1,c.sm!=0,"On")+ch("sm",0,c.sm==0,"Off"))
++'<p class="mu" style="margin:8px 0 0;font-size:.85rem">'+(weak.length?"Needs practice: "+weak.join(", "):"Numbers you miss or answer slowly will show here and come up more often.")+'</p>'
++'<p style="margin:12px 0 0"><button class="btn alt" id="rst">Reset to defaults</button></p>'};
+t.ref=function(c){return'<details style="margin-top:14px"><summary class="tgs">Show answers</summary><div class="tg">'+list(c).slice(0,200).map(function(n){return"<span>"+n+(e==2?"²":"³")+" = "+Math.pow(n,e)+"</span>"}).join("")+'</div></details>'}});
 var KS=Object.keys(F);
 if(!F[S.t])S.t="tbl";
 function defs(t){var o={};F[t].f.forEach(function(f){o[f[0]]=f[2]});return o}
@@ -311,7 +356,10 @@ $("cAuto").className="chip"+(S.auto?" on":"");$("cAuto").textContent=(S.auto?"�
 $("topics").onclick=function(e){var b=e.target.closest("[data-t]");if(b){S.t=b.dataset.t;save();drawPrac()}};
 $("cfg").oninput=function(e){var k=e.target.dataset.k;if(!k)return;var v=e.target.type==="text"?e.target.value:parseFloat(e.target.value);if(v===""||(typeof v==="number"&&isNaN(v)))return;(S.cfg[S.t]=S.cfg[S.t]||{})[k]=v;save();var rb=$("refBox");if(rb){var op=rb.firstChild&&rb.firstChild.open;rb.innerHTML=F[S.t].ref(cfgOf(S.t));if(op&&rb.firstChild)rb.firstChild.open=true}};
 $("cfg").onclick=function(e){var b=e.target.closest("button");if(!b)return;if(b.id==="rst"){delete S.cfg[S.t];save();drawPrac();return}
-var cf=S.cfg[S.t]=S.cfg[S.t]||{};if(b.dataset.pm!==undefined){cf.s=b.dataset.pm==="1"?(+cfgOf(S.t).s>=2?cfgOf(S.t).s:2):0;save();drawPrac()}
+var cf=S.cfg[S.t]=S.cfg[S.t]||{};if(b.dataset.pm!==undefined){cf.pre=b.dataset.pm==="2"?pwSel(cfgOf(S.t))[0]:0;cf.s=b.dataset.pm==="1"?(+cfgOf(S.t).s>=2?cfgOf(S.t).s:2):0;save();drawPrac()}
+else if(b.dataset.pr!==undefined){cf.pre=+b.dataset.pr;save();drawPrac()}
+else if(b.dataset.ds!==undefined){cf.pre=+b.dataset.ds;save();drawPrac()}
+else if(b.dataset.sm!==undefined){cf.sm=+b.dataset.sm;save();drawPrac()}
 else if(b.dataset.g!==undefined){cf.g=+b.dataset.g;save();drawPrac()}};
 $("cMode").onclick=function(e){var m=e.target.dataset.m;if(m){S.m=m;S.v=m==="time"?60:20;save();drawPrac()}};
 $("cVal").onclick=function(e){var v=e.target.dataset.v;if(v){S.v=+v;save();drawPrac()}};
@@ -327,7 +375,7 @@ a.setAttribute("autocapitalize",lt?"characters":"off");a.setAttribute("autocorre
 function ok(v,q){return q.ltr?String(v).trim().toUpperCase()===q.a:Math.abs(parseFloat(v)-q.a)<=(q.tol||0)+1e-9}
 function upd(){var tm=S.m==="time";$("hT").textContent=tm?"⏱ "+Math.max(0,S.v-G.el)+"s":"⏱ "+G.el+"s · Q "+Math.min(G.tot+1,S.v)+"/"+S.v;$("hS").textContent="Score "+G.score+"/"+G.tot;$("hK").textContent="🔥 "+G.streak;$("bar").style.width=(tm?100-G.el/S.v*100:G.tot/S.v*100)+"%"}
 $("startBtn").onclick=function(){G={el:0,score:0,tot:0,streak:0,best:0,wrong:[],times:[]};$("setup").hidden=true;$("result").hidden=true;$("game").hidden=false;$("fb").textContent="";upd();nextQ();clearInterval(tick);tick=setInterval(function(){G.el++;upd();if(S.m==="time"&&G.el>=S.v)finish()},1000)};
-function submit(v){var q=G.cur;G.tot++;G.times.push((Date.now()-q.t0)/1000);
+function submit(v){var q=G.cur;smRec(q,v!==""&&ok(v,q));G.tot++;G.times.push((Date.now()-q.t0)/1000);
 if(v===""){G.streak=0;G.wrong.push([q.q,q.a,"skipped"]);$("fb").innerHTML='<span class="mu">Skipped · '+q.a+"</span>"}
 else if(ok(v,q)){G.score++;G.streak++;G.best=Math.max(G.best,G.streak);$("fb").innerHTML='<span class="ok">✓ Correct</span>'}
 else{G.streak=0;G.wrong.push([q.q,q.a,v]);$("fb").innerHTML='<span class="bad">✗ Answer: '+q.a+"</span>"}
@@ -364,7 +412,7 @@ var rows=Object.keys(by).filter(function(k){return by[k].q>0&&by[k].sec>0}).map(
 $("byT").innerHTML=rows?"<table><tr><th>Topic</th><th>Questions</th><th>Accuracy</th><th>Q/min</th></tr>"+rows+"</table>":'<p class="mu">No data yet. Finish a practice session.</p>';
 $("sess").innerHTML=S.sess.length?"<table><tr><th>When</th><th>Topic</th><th>Settings</th><th>Score</th><th>Acc</th><th>Q/min</th></tr>"+S.sess.slice(0,30).map(function(x){var d=new Date(x.t);return"<tr><td>"+d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+p2(d.getHours())+":"+p2(d.getMinutes())+"</td><td>"+(F[x.k]?F[x.k].n:x.k)+"</td><td>"+x.cf+"</td><td>"+x.ok+"/"+x.q+"</td><td>"+Math.round(x.ok/x.q*100)+"%</td><td>"+(x.ok/x.sec*60).toFixed(1)+"</td></tr>"}).join("")+"</table>":'<p class="mu">Nothing logged yet.</p>'}
 window.addEventListener("resize",function(){var cs=$("cs");if(cs&&cs.clientWidth)cs.style.setProperty("--bw",Math.max(14,(cs.clientWidth-106)/14)+"px")});
-$("clr").onclick=function(){if(confirm("Delete all progress, streak and logs?")){S.days={};S.sess=[];S.sc=0;S.agg={};S.bs=0;save();drawLog();drawHome()}};
+$("clr").onclick=function(){if(confirm("Delete all progress, streak and logs?")){S.days={};S.sess=[];S.sc=0;S.agg={};S.bs=0;S.nst={};save();drawLog();drawHome()}};
 
 /* BACKUP */
 var PREV="speedcalc_v2_prev",BKL="speedcalc_v2_bk",pend=null,DREX=/^\d{4}-\d{2}-\d{2}$/;
