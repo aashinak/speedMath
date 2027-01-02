@@ -148,7 +148,7 @@ footer a{display:inline-block;padding:10px 4px}
 <button class="btn" id="startBtn">Start session</button></div>
 <div class="card" id="game" hidden>
 <div class="hud"><span id="hT"></span><span id="hS"></span><span id="hK"></span></div><div class="tm"><i id="bar"></i></div>
-<div class="q" id="qT"></div><input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="Type answer" enterkeyhint="go"><div class="acts"><button class="btn" id="subBtn" onpointerdown="event.preventDefault()">Submit ✓</button><button class="btn alt" id="skipBtn" onpointerdown="event.preventDefault()">Skip →</button></div><div class="fb" id="fb"></div>
+<div class="q" id="qT"></div><div style="display:flex;gap:10px"><input class="ans" id="ans" inputmode="decimal" autocomplete="off" placeholder="Type answer" enterkeyhint="go"><input class="ans" id="ans2" inputmode="numeric" autocomplete="off" enterkeyhint="go" aria-label="Second factor" style="display:none"></div><div class="acts"><button class="btn" id="subBtn" onpointerdown="event.preventDefault()">Submit ✓</button><button class="btn alt" id="skipBtn" onpointerdown="event.preventDefault()">Skip →</button></div><div class="fb" id="fb"></div>
 <button class="btn alt" id="quit">End session</button></div>
 <div class="card" id="result" hidden></div>
 </section>
@@ -233,12 +233,18 @@ $("goal").onchange=function(){var v=parseInt(this.value);if(v>0){S.goal=v;save()
 
 /* TOPICS */
 function R(a,b){a=Math.ceil(a);b=Math.floor(b);if(a>b){var t=a;a=b;b=t}return Math.floor(Math.random()*(b-a+1))+a}
+var facLast=0;
 var F={
 tbl:{n:"Tables",i:"✖️",f:[["a","Table from",11],["b","Table to",13],["c","Multiplier from",1],["d","Multiplier to",10]],g:function(c){var a=R(c.a,c.b),b=R(c.c,c.d);return{q:a+" × "+b,a:a*b}}},
 mul:{n:"Multiply",i:"🧮",f:[["a","1st number min",12],["b","1st number max",99],["c","2nd number min",11],["d","2nd number max",30]],g:function(c){var a=R(c.a,c.b),b=R(c.c,c.d);return{q:a+" × "+b,a:a*b}}},
 add:{n:"Add",i:"➕",f:[["a","Min",10],["b","Max",999],["c","Terms",2]],g:function(c){var x=[],s=0;for(var i=0;i<Math.max(2,c.c);i++){var v=R(c.a,c.b);x.push(v);s+=v}return{q:x.join(" + "),a:s}}},
 sub:{n:"Subtract",i:"➖",f:[["a","Min",10],["b","Max",999]],g:function(c){var x=R(c.a,c.b),y=R(c.a,c.b);if(x<y){var t=x;x=y;y=t}return{q:x+" − "+y,a:x-y}}},
 div:{n:"Divide",i:"➗",f:[["a","Divisor min",2],["b","Divisor max",25],["c","Answer min",5],["d","Answer max",99]],g:function(c){var d=R(c.a,c.b),k=R(c.c,c.d);return{q:d*k+" ÷ "+d,a:k}}},
+fac:{n:"Factorise",i:"🧩",f:[["a","Table from",11],["b","Table to",30],["c","Multiplier from",2],["d","Multiplier to",10]],g:function(c){var t0=Math.min(c.a,c.b),t1=Math.max(c.a,c.b),m0=Math.min(c.c,c.d),m1=Math.max(c.c,c.d),n,i=0;
+do{n=R(c.a,c.b)*R(c.c,c.d)}while(n===facLast&&++i<20);facLast=n;
+var inR=function(x,y){return x>=t0&&x<=t1&&y>=m0&&y<=m1},good=function(x,y){return x*y===n&&(inR(x,y)||inR(y,x))},L=[],x;
+for(x=1;x*x<=n;x++)if(n%x===0&&good(x,n/x))L.push(x+" × "+n/x);
+return{q:String(n),a:L.join(" or "),two:Math.max(2,String(Math.max(t1,m1)).length),chk:function(v){var m=/^(\d+)×(\d+)$/.test(v)&&v.split("×");return!!m&&good(+m[0],+m[1])}}}},
 sq:{n:"Squares",i:"²",f:[["a","From",11],["b","To",40]],g:function(c){var n=R(c.a,c.b);return{q:n+"²",a:n*n}}},
 cu:{n:"Cubes",i:"³",f:[["a","From",2],["b","To",20]],g:function(c){var n=R(c.a,c.b);return{q:n+"³",a:n*n*n}}},
 rt:{n:"Roots",i:"√",f:[["a","Root from",11],["b","Root to",40],["c","Type (2=√, 3=∛)",2]],g:function(c){var n=R(c.a,c.b);return c.c==3?{q:"∛"+n*n*n,a:n}:{q:"√"+n*n,a:n}}},
@@ -344,7 +350,7 @@ function defs(t){var o={};F[t].f.forEach(function(f){o[f[0]]=f[2]});return o}
 function cfgOf(t){return Object.assign(defs(t),S.cfg[t])}
 function drawPrac(){
 var tb=function(k){return'<button class="tp'+(S.t===k?" on":"")+'" data-t="'+k+'"><span>'+F[k].i+"</span>"+F[k].n+"</button>"};
-$("topics").innerHTML='<p class="grp">Maths</p>'+KS.filter(function(k){return LEGSET[k]||PWR[k]}).map(tb).join("")+'<p class="grp">Alphabet &amp; numbers</p>'+KS.filter(function(k){return!LEGSET[k]&&!TRP[k]&&!PWR[k]}).map(tb).join("")+'<p class="grp">Pythagorean triplets</p>'+KS.filter(function(k){return TRP[k]}).map(tb).join("");
+$("topics").innerHTML='<p class="grp">Maths</p>'+KS.filter(function(k){return LEGSET[k]||PWR[k]||k==="fac"}).map(tb).join("")+'<p class="grp">Alphabet &amp; numbers</p>'+KS.filter(function(k){return!LEGSET[k]&&!TRP[k]&&!PWR[k]&&k!=="fac"}).map(tb).join("")+'<p class="grp">Pythagorean triplets</p>'+KS.filter(function(k){return TRP[k]}).map(tb).join("");
 var t=S.t,c=cfgOf(t);
 $("cfg").innerHTML=F[t].ui?F[t].ui(c):F[t].pool?'<p class="mu" style="margin:0">'+F[t].note+'</p>':'<div class="fields">'+F[t].f.map(function(f){return'<label class="f">'+f[1]+'<input data-k="'+f[0]+'" type="'+(typeof f[2]==="string"?"text":"number")+'" value="'+c[f[0]]+'"></label>'}).join("")+'</div><p style="margin:12px 0 0"><button class="btn alt" id="rst">Reset to defaults</button></p>';
 if(F[t].ref)$("cfg").insertAdjacentHTML("beforeend",'<div id="refBox">'+F[t].ref(c)+"</div>");
@@ -371,8 +377,10 @@ var G=null,tick=null;
 function gen(){var t=F[S.t].pool?F[S.t].pool[R(0,F[S.t].pool.length-1)]:S.t,q;try{q=F[t].g(cfgOf(t))}catch(e){q={q:"2 + 2",a:4}}q.k=t;q.t0=Date.now();return q}
 function nextQ(){G.cur=gen();var a=$("ans"),lt=!!G.cur.ltr,im=lt?"text":"decimal";$("qT").className="q"+(G.cur.sm?" sm":"");$("qT").textContent=G.cur.q;
 if(a.getAttribute("inputmode")!==im){a.setAttribute("inputmode",im);a.blur()}
-a.setAttribute("autocapitalize",lt?"characters":"off");a.setAttribute("autocorrect","off");a.spellcheck=false;a.classList.toggle("up",lt);a.placeholder=lt?"Type letter":"Type answer";a.value="";a.focus()}
-function ok(v,q){return q.ltr?String(v).trim().toUpperCase()===q.a:Math.abs(parseFloat(v)-q.a)<=(q.tol||0)+1e-9}
+a.setAttribute("autocapitalize",lt?"characters":"off");a.setAttribute("autocorrect","off");a.spellcheck=false;a.classList.toggle("up",lt);a.placeholder=G.cur.ph||(lt?"Type letter":"Type answer");a.value="";var b=$("ans2"),tw=G.cur.two;b.value="";b.style.display=tw?"":"none";a.style.minWidth=b.style.minWidth=tw?"0":"";if(tw){a.setAttribute("inputmode","numeric");a.placeholder=b.placeholder="00"}a.focus()}
+function val(){var a=$("ans").value.trim();if(!G.cur.two)return a;var b=$("ans2").value;return a||b?a+"×"+b:""}
+function typed(el){var w=G.cur.two,v=el.value.replace(/\D/g,"").slice(0,w);if(v!==el.value)el.value=v;if(S.auto&&G.cur.chk(val()))return submit(val());if(el.id==="ans"&&v.length===w)$("ans2").focus()}
+function ok(v,q){if(q.chk)return q.chk(String(v));return q.ltr?String(v).trim().toUpperCase()===q.a:Math.abs(parseFloat(v)-q.a)<=(q.tol||0)+1e-9}
 function upd(){var tm=S.m==="time";$("hT").textContent=tm?"⏱ "+Math.max(0,S.v-G.el)+"s":"⏱ "+G.el+"s · Q "+Math.min(G.tot+1,S.v)+"/"+S.v;$("hS").textContent="Score "+G.score+"/"+G.tot;$("hK").textContent="🔥 "+G.streak;$("bar").style.width=(tm?100-G.el/S.v*100:G.tot/S.v*100)+"%"}
 $("startBtn").onclick=function(){G={el:0,score:0,tot:0,streak:0,best:0,wrong:[],times:[]};$("setup").hidden=true;$("result").hidden=true;$("game").hidden=false;$("fb").textContent="";upd();nextQ();clearInterval(tick);tick=setInterval(function(){G.el++;upd();if(S.m==="time"&&G.el>=S.v)finish()},1000)};
 function submit(v){var q=G.cur;smRec(q,v!==""&&ok(v,q));G.tot++;G.times.push((Date.now()-q.t0)/1000);
@@ -380,10 +388,12 @@ if(v===""){G.streak=0;G.wrong.push([q.q,q.a,"skipped"]);$("fb").innerHTML='<span
 else if(ok(v,q)){G.score++;G.streak++;G.best=Math.max(G.best,G.streak);$("fb").innerHTML='<span class="ok">✓ Correct</span>'}
 else{G.streak=0;G.wrong.push([q.q,q.a,v]);$("fb").innerHTML='<span class="bad">✗ Answer: '+q.a+"</span>"}
 upd();if(S.m==="count"&&G.tot>=S.v)return finish();nextQ()}
-$("ans").onkeydown=function(e){if(e.key==="Enter"&&G)submit(this.value.trim())};
-$("ans").oninput=function(){if(G&&S.auto&&this.value!==""&&(G.cur.ltr?this.value.trim().toUpperCase()===G.cur.a:Math.abs(parseFloat(this.value)-G.cur.a)<1e-9))submit(this.value.trim())};
+$("ans").onkeydown=function(e){if(e.key!=="Enter"||!G)return;if(G.cur.two&&!$("ans2").value)$("ans2").focus();else submit(val())};
+$("ans2").onkeydown=function(e){if(!G)return;if(e.key==="Enter")submit(val());else if(e.key==="Backspace"&&!this.value){e.preventDefault();$("ans").focus()}};
+$("ans2").oninput=function(){if(G&&G.cur.two)typed(this)};
+$("ans").oninput=function(){if(G&&G.cur.two)return typed(this);if(G&&S.auto&&this.value!==""&&(G.cur.ltr?this.value.trim().toUpperCase()===G.cur.a:Math.abs(parseFloat(this.value)-G.cur.a)<1e-9))submit(this.value.trim())};
 $("quit").onclick=function(){if(G)finish()};
-$("subBtn").onclick=function(){var v=$("ans").value.trim();if(G&&v!=="")submit(v);else $("ans").focus()};
+$("subBtn").onclick=function(){var v=G?val():"";if(v!=="")submit(v);else $("ans").focus()};
 $("skipBtn").onclick=function(){if(G)submit("")};
 $("ans").onfocus=function(){var s=this;setTimeout(function(){s.scrollIntoView({block:"center",behavior:"smooth"})},300)};
 function finish(){clearInterval(tick);var g=G;G=null;$("game").hidden=true;$("setup").hidden=false;var r=$("result");r.hidden=false;
